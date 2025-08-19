@@ -1,0 +1,1 @@
+import db from './db.js'; console.log('DB initialized at betless.sqlite');

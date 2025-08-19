@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Betless Admin</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:20px}
+.card{border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}
+button{padding:8px 12px;border-radius:8px;cursor:pointer}
+input{padding:8px;border-radius:8px;border:1px solid #ccc}
+</style></head>
+<body>
+<h1>Betless Admin</h1>
+<div class="card"><h3>Auth Header</h3>
+<label>User ID <input id="uid" style="min-width:280px"></label>
+<button onclick="seed()">Seed Games</button>
+<button onclick="loadGames()">Refresh Games</button>
+</div>
+<div class="card"><h3>Games Today</h3><div id="games"></div></div>
+<div class="card"><h3>Manual Settle</h3>
+<input id="gid" placeholder="game id"> <input id="h" type="number" placeholder="home score">
+<input id="a" type="number" placeholder="away score"> <button onclick="settle()">Settle</button>
+</div>
+<div class="card"><h3>Push Notification</h3>
+<input id="to" placeholder="user id (blank=all)"> <input id="msg" placeholder="message">
+<button onclick="push()">Send Push</button>
+</div>
+<script>
+const api=(path,opts={})=>{const uid=document.getElementById('uid').value.trim();
+  opts.headers=Object.assign({'Content-Type':'application/json','x-user-id':uid||''},opts.headers||{});
+  return fetch(path,opts).then(r=>r.json());};
+function seed(){api('/admin/seed',{method:'POST'}).then(a=>alert(JSON.stringify(a)));}
+function loadGames(){const t=new Date().toISOString().slice(0,10);
+  Promise.all([api('/games?league=NBA&date='+t),api('/games?league=NFL&date='+t)]).then(([nba,nfl])=>{
+    const el=document.getElementById('games'); el.innerHTML='';
+    for(const [title,rows] of [['NBA',nba||[]],['NFL',nfl||[]]]){
+      const d=document.createElement('div');
+      d.innerHTML='<h4>'+title+'</h4>'+rows.map(g=>
+        `<div>${g.league} ${g.away_team}@${g.home_team} — ${new Date(g.start_time).toLocaleString()} — <b>${g.status}</b> ${(g.status!=='scheduled')?`(Score ${g.away_score}-${g.home_score})`:''} — <small>${g.id}</small></div>`
+      ).join('');
+      el.appendChild(d);
+    }
+  });}
+function settle(){const gid=document.getElementById('gid').value;
+  const h=parseInt(document.getElementById('h').value||'0',10); const a=parseInt(document.getElementById('a').value||'0',10);
+  api('/admin/settle/'+gid,{method:'POST',body:JSON.stringify({home_score:h,away_score:a,status:'final'})}).then(a=>alert(JSON.stringify(a)));}
+function push(){const to=document.getElementById('to').value.trim();const msg=document.getElementById('msg').value.trim();
+  const body=to?{user_id:to,message:msg}:{message:msg};
+  api('/admin/push',{method:'POST',body:JSON.stringify(body)}).then(a=>alert(JSON.stringify(a)));}
+loadGames();
+</script></body></html>

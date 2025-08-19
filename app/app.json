@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Betless",
+    "slug": "betless",
+    "scheme": "betless",
+    "version": "0.5.0",
+    "orientation": "portrait",
+    "sdkVersion": "51.0.0",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "plugins": [
+      "expo-notifications"
+    ],
+    "extra": {
+      "universalLinksDomain": "betless.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.betless.app"
+    },
+    "android": {
+      "package": "com.betless.app"
+    }
+  }
+}

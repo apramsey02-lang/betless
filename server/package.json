@@ -1,0 +1,21 @@
+{
+  "name": "betless-server",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "seed": "node src/seed.js",
+    "worker": "node src/worker.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.4.4",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "nanoid": "^5.0.7"
+  }
+}
